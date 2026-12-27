@@ -422,6 +422,7 @@ export default function App() {
   const theme = useTheme()
   const { scrollY } = useScroll()
   // Darken the 3D scene after leaving the hero so the résumé text stays readable
+  const washOpacity = useTransform(scrollY, [0, 520], [1, 0])
   const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.4])
   const blurIn = useTransform(scrollY, [80, 520], [0, 1])
   // Desktop: a soft fade of the page colour behind the text column, so text never sits on the avatar
@@ -483,6 +484,9 @@ export default function App() {
         </Canvas>
         )}
       </div>
+
+      {/* Soft wash behind the hero text, so it stays readable over the room; gone once you scroll */}
+      <motion.div className="hero-wash" style={{ opacity: washOpacity }} aria-hidden="true" />
 
       {/* Scroll blur: softens the 3D behind the text once you leave the hero (stronger on phones) */}
       <motion.div className="scroll-blur" style={{ opacity: blurOpacity }} aria-hidden="true" />

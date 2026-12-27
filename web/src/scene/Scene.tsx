@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import Avatar, { HEIGHT } from './Avatar'
-import { Briefcase, stickerRefs } from './SuitItems'
-import { Studio, Platform, PLATFORM, DESK_X, DESK_TOP_Y } from './Studio'
+import Avatar from './Avatar'
+import { stickerRefs } from './SuitItems'
+import { Room, clampToRoom, toWorld } from './Room'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { useStore } from '../store'
 import { orbit } from './orbit'
@@ -113,19 +113,14 @@ function Env() {
 // back to show the whole figure at the end. While a résumé block is on screen it flies in to that item.
 const FACE_Y = 3.4
 const FOCUS: Record<string, { dist: number; side: number }> = {
-  iqigai: { dist: 1.9, side: 0.35 },
-  xaviers: { dist: 1.7, side: 0.35 },
-  foyr: { dist: 1.4, side: -2.2 },
-  te: { dist: 1.7, side: 0.35 },
-  mx: { dist: 1.9, side: 0.35 },
-  bocconi: { dist: 3.4, side: 0.9 },
+  iqigai: { dist: 3.4, side: 0.6 },
+  xaviers: { dist: 3.0, side: 0.4 },
+  foyr: { dist: 3.6, side: 0.2 },
+  te: { dist: 3.2, side: 0.4 },
+  mx: { dist: 3.4, side: 0.6 },
+  bocconi: { dist: 4.0, side: 0.6 },
 }
-// While scrolling the camera looks straight ahead (item sits left of the text), so the tour's side-on chair view doesn't apply
-// The chair back faces front-left, so its "Foyr" logo is only readable from that side: `off` puts the camera there
-const FOCUS_SCROLL: Record<string, { dist: number; side: number; off?: [number, number, number] }> = {
-  ...FOCUS,
-  foyr: { dist: 2.0, side: 0.95, off: [-2.0, 0.15, 2.15] },
-}
+const FOCUS_SCROLL: Record<string, { dist: number; side: number; off?: [number, number, number] }> = FOCUS
 // Drag (mouse) or swipe sideways (touch) to look around the scene. Outside explore mode it eases back on
 // release; in explore mode it stays where you leave it, goes all the way round, and the wheel zooms.
 const SKIP = 'a,button,input,textarea,select,[role="dialog"],.cm-modal,.case-modal,.chip,.explore-bar'
@@ -187,7 +182,7 @@ function useOrbitInput() {
 
 const UP = new THREE.Vector3(0, 1, 0)
 const NO_POINTER = { x: 0, y: 0 }
-const DESK_CENTER = new THREE.Vector3(DESK_X, DESK_TOP_Y + 0.12 * HEIGHT, 0.04 * HEIGHT)
+const DESK_CENTER = new THREE.Vector3(...toWorld(-0.9, -2.3, 1.05))
 function CameraRig() {
   useOrbitInput()
   const target = useMemo(() => new THREE.Vector3(0, FACE_Y, 0), [])
@@ -274,10 +269,10 @@ function CameraRig() {
         }
       } else if (ex === 'desk') {
         wantTarget.set(dk.x, dk.y - 0.1, dk.z)
-        wantPos.set(dk.x + 0.4, dk.y + 0.2, dk.z + 4.3 + back * 1.3)
+        wantPos.set(dk.x + 0.4, dk.y + 0.5, dk.z + 4.6 + back * 1.3)
       } else if (ex === 'wide') {
-        wantTarget.set(PLATFORM.x, 2.2, 0)
-        wantPos.set(PLATFORM.x, 3.0, 11.5 + back * 2)
+        wantTarget.set(1.2, 2.4, 0)
+        wantPos.set(1.2, 3.4, 11.5 + back * 2)
       } else {
         wantTarget.set(0, 2.7, 0)
         wantPos.set(0, 3.0, 6.6 + back * 1.5)
@@ -329,6 +324,7 @@ function CameraRig() {
     // so the scene it fades into is already settled (no rise from the default camera position)
     const booting = !!document.getElementById('boot')
     const k = booting ? 1 : ex === 'tour' ? 1 - Math.exp(-Math.min(delta, 0.1) * 2.4) : 0.08
+    clampToRoom(wantPos) // walls are never crossed, so the outside of the room stays hidden
     cam.position.lerp(wantPos, k)
     target.lerp(wantTarget, k)
     cam.lookAt(target)
@@ -343,9 +339,7 @@ export default function Scene() {
       <Lights />
       <Env />
       <Avatar />
-      <Briefcase />
-      <Platform />
-      <Studio />
+      <Room />
       <CameraRig />
     </>
   )

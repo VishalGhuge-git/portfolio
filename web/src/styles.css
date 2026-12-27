@@ -3769,3 +3769,17 @@ html[data-theme='light'] .work-card, html[data-theme='light'] .build-card { box-
   .hx-stats { row-gap: 14px; }
   .hx-stats li:nth-child(even) .hx-stat { padding-left: 16px !important; }
 }
+
+/* ---- Room backdrop: a soft wash behind the hero text so it stays readable over the 3D room ---- */
+.hero-wash {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(8, 10, 18, 0.86) 0%, rgba(8, 10, 18, 0.72) 22%, rgba(8, 10, 18, 0.28) 34%, rgba(8, 10, 18, 0) 44%);
+}
+html[data-theme='light'] .hero-wash {
+  background: linear-gradient(90deg, rgba(246, 248, 251, 0.93) 0%, rgba(246, 248, 251, 0.84) 22%, rgba(246, 248, 251, 0.36) 34%, rgba(246, 248, 251, 0) 44%);
+}
+@media (max-width: 1099px) {
+  .hero-wash { background: linear-gradient(to top, rgba(8, 10, 18, 0.95) 30%, rgba(8, 10, 18, 0.8) 38%, rgba(8, 10, 18, 0) 50%); }
+  html[data-theme='light'] .hero-wash { background: linear-gradient(to top, rgba(238, 241, 245, 0.97) 30%, rgba(238, 241, 245, 0.86) 38%, rgba(238, 241, 245, 0) 50%); }
+}
+body.exploring .hero-wash { opacity: 0 !important; }
