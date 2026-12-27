@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../store'
 
@@ -205,41 +205,6 @@ function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
 }
 
 export default function Resume() {
-  // While scrolling, the block nearest the middle of the screen tells the 3D scene which sticker to zoom to.
-  useEffect(() => {
-    const setFocus = useStore.getState().setFocus
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const mid = window.innerHeight / 2
-      let best: string | null = null
-      let bestD = Infinity
-      document.querySelectorAll<HTMLElement>('.resume [data-focus]').forEach((el) => {
-        const r = el.getBoundingClientRect()
-        const d = mid >= r.top && mid <= r.bottom ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid))
-        // prefer the smaller block when two contain the middle (a group inside an entry)
-        const score = d + (d === 0 ? r.height * 0.001 : 0)
-        if (score < bestD) {
-          bestD = score
-          best = el.dataset.focus || null
-        }
-      })
-      setFocus(bestD < window.innerHeight * 0.35 ? best : null)
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (raf) cancelAnimationFrame(raf)
-      setFocus(null)
-    }
-  }, [])
-
   return (
     <section className="resume" id="experience" lang="en">
       <p className="sec-mark resume-mark" aria-hidden="true">

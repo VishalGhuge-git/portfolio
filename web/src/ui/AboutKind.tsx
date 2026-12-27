@@ -12,7 +12,7 @@ const CV_URL = `${import.meta.env.BASE_URL}Vishal_Ghuge_CV.pdf`
 // "About me": who I am and why the side builds exist. Draft copy, sourced from the CV and case studies.
 export function About() {
   return (
-    <section className="work about-me" id="about" lang="en" aria-labelledby="about-title">
+    <section className="work about-me" id="about" data-focus="me" lang="en" aria-labelledby="about-title">
       <SectionHead num="03" label="About" id="about-title" title="About me" sub="From operations to product to AI." />
       <motion.div
         className="about-me-body"
@@ -41,16 +41,24 @@ export function About() {
   )
 }
 
+// One strong line per person, cut word for word from the full quote; the rest opens on request.
 function Quote({ r }: { r: Recognition }) {
+  const [open, setOpen] = useState(false)
+  const short = r.pull && r.pull !== r.quote
   return (
     <figure className={`kind-card${r.kind === 'letter' ? ' is-letter' : ''}`}>
       {r.kind === 'letter' && <span className="kind-badge">Letter of appreciation</span>}
-      <blockquote>“{r.quote}”</blockquote>
+      <blockquote className="kind-pull">“{short && !open ? r.pull : r.quote}”</blockquote>
       <figcaption>
         <b>{r.name}</b>
         <span>{r.role}</span>
         <em>{r.context}</em>
       </figcaption>
+      {short && (
+        <button type="button" className="kind-full" aria-expanded={open} aria-label={`${open ? 'Shorten' : 'Read all of'} what ${r.name} wrote`} onClick={() => setOpen((v) => !v)}>
+          {open ? 'Show less' : 'Read more'}
+        </button>
+      )}
     </figure>
   )
 }
@@ -61,7 +69,7 @@ export function KindWords() {
   const featured = RECOGNITION.filter((r) => r.featured)
   const rest = RECOGNITION.filter((r) => !r.featured)
   return (
-    <section className="work kind" id="kind-words" lang="en" aria-labelledby="kind-title">
+    <section className="work kind" id="kind-words" data-focus="award" lang="en" aria-labelledby="kind-title">
       <SectionHead num="04" id="kind-title" title="Recommendations" sub="From people I’ve worked and studied with." />
       <div className="kind-list">
         {featured.map((r) => (

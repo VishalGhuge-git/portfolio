@@ -41,11 +41,27 @@
       />
     </noscript>
     <script>
-      try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
+      // The room follows Mumbai: day, sunset or night, from that day's sunrise and sunset (standard solar formula)
+      window.__mumbaiMode = function (d) {
+        var ist = new Date(d.getTime() + 198e5), h = ist.getUTCHours() + ist.getUTCMinutes() / 60, r = Math.PI / 180
+        var n = Math.floor((Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - Date.UTC(ist.getUTCFullYear(), 0, 0)) / 864e5)
+        var b = 2 * Math.PI * (n - 81) / 364, dec = -23.44 * Math.cos(2 * Math.PI / 365 * (n + 10)) * r, lat = 19.03 * r
+        var noon = 12 + 4 * (82.5 - 72.85) / 60 - (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60
+        var half = Math.acos((Math.sin(-0.833 * r) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / r / 15
+        window.__sun = [noon - half, noon + half]
+        return h >= noon - half - 0.2 && h < noon + half - 0.75 ? 'day' : h >= noon + half - 0.75 && h < noon + half + 0.4 ? 'sunset' : 'night'
+      }
+      ;(function () {
+        var m = null, e = document.documentElement
+        try { m = sessionStorage.getItem('mode') } catch (x) {}
+        if (m !== 'day' && m !== 'sunset' && m !== 'night') m = window.__mumbaiMode(new Date())
+        e.dataset.mode = m
+        if (m === 'day') e.dataset.theme = 'light'
+      })()
       // Start the room's files right away, before the app code: the current theme only, and the light copy on phones
       ;(function () {
         var c = navigator.connection || {}, s = window.__lite = Math.min(screen.width, screen.height) < 700 || !!c.saveData
-        var x = s ? '_s' : '', m = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
+        var x = s ? '_s' : '', m = document.documentElement.dataset.mode
         function pre(as, href) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; l.href = '%BASE_URL%' + href; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }
         pre('fetch', 'models/room' + x + '.glb')
         ;['shell', 'furn', 'pano'].forEach(function (n) { pre('image', 'room/' + n + '_' + m + x + '.webp') })
@@ -88,19 +104,19 @@
       #boot.is-done{opacity:0;pointer-events:none}
       #boot.is-done .bt{opacity:0}
       html[data-theme=light] #boot{background:#eceff4;color:#1b1f2a}
-      html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p45.webp)}
+      html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p45.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p45.webp)}
       /* one poster per screen shape: the 3D camera pulls back on narrower screens, so the shape decides the framing */
-      @media (min-aspect-ratio:19/40){#boot .bp{background-image:url(./loader/poster-dark-p50.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p50.webp)}}
-      @media (min-aspect-ratio:21/40){#boot .bp{background-image:url(./loader/poster-dark-p55.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p55.webp)}}
-      @media (min-aspect-ratio:23/40){#boot .bp{background-image:url(./loader/poster-dark-p60.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p60.webp)}}
-      @media (min-aspect-ratio:13/20){#boot .bp{background-image:url(./loader/poster-dark-p70.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p70.webp)}}
-      @media (min-aspect-ratio:29/40){#boot .bp{background-image:url(./loader/poster-dark-p75.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p75.webp)}}
-      @media (min-aspect-ratio:21/20){#boot .bp{background-image:url(./loader/poster-dark-d133.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d133.webp)}}
-      @media (min-aspect-ratio:29/20){#boot .bp{background-image:url(./loader/poster-dark-desk.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-desk.webp)}}
-      @media (min-aspect-ratio:169/100){#boot .bp{background-image:url(./loader/poster-dark-d178.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d178.webp)}}
-      @media (min-aspect-ratio:19/10){#boot .bp{background-image:url(./loader/poster-dark-d200.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d200.webp)}}
-      @media (min-aspect-ratio:43/20){#boot .bp{background-image:url(./loader/poster-dark-d230.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d230.webp)}}
-      @media (min-aspect-ratio:5/2){#boot .bp{background-image:url(./loader/poster-dark-d270.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d270.webp)}}
+      @media (min-aspect-ratio:19/40){#boot .bp{background-image:url(./loader/poster-dark-p50.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p50.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p50.webp)}}
+      @media (min-aspect-ratio:21/40){#boot .bp{background-image:url(./loader/poster-dark-p55.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p55.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p55.webp)}}
+      @media (min-aspect-ratio:23/40){#boot .bp{background-image:url(./loader/poster-dark-p60.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p60.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p60.webp)}}
+      @media (min-aspect-ratio:13/20){#boot .bp{background-image:url(./loader/poster-dark-p70.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p70.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p70.webp)}}
+      @media (min-aspect-ratio:29/40){#boot .bp{background-image:url(./loader/poster-dark-p75.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-p75.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-p75.webp)}}
+      @media (min-aspect-ratio:21/20){#boot .bp{background-image:url(./loader/poster-dark-d133.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d133.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-d133.webp)}}
+      @media (min-aspect-ratio:29/20){#boot .bp{background-image:url(./loader/poster-dark-desk.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-desk.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-desk.webp)}}
+      @media (min-aspect-ratio:169/100){#boot .bp{background-image:url(./loader/poster-dark-d178.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d178.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-d178.webp)}}
+      @media (min-aspect-ratio:19/10){#boot .bp{background-image:url(./loader/poster-dark-d200.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d200.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-d200.webp)}}
+      @media (min-aspect-ratio:43/20){#boot .bp{background-image:url(./loader/poster-dark-d230.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d230.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-d230.webp)}}
+      @media (min-aspect-ratio:5/2){#boot .bp{background-image:url(./loader/poster-dark-d270.webp)}html[data-theme=light] #boot .bp{background-image:url(./loader/poster-light-d270.webp)}html[data-mode=sunset] #boot .bp{background-image:url(./loader/poster-sunset-d270.webp)}}
       html[data-theme=light] #boot .bg{background:linear-gradient(to top,#eceff4 0%,rgba(236,239,244,.8) 14%,rgba(236,239,244,0) 42%)}
       html[data-theme=light] #boot .bb{background:rgba(27,31,42,.18)}
       @keyframes bootGo{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}

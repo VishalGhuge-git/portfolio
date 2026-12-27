@@ -3,13 +3,13 @@ import { useLoader, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../store'
-import { useTheme } from '../theme'
+import { useMode } from '../theme'
 import { HEIGHT as H } from './Avatar'
 import { BASE, Hot } from './SuitItems'
 
 // Vishal's room, modelled and lit in Blender. Its light is baked into two texture atlases (shell + furniture),
 // so the browser only draws unlit surfaces: it looks like the render and costs almost nothing per frame.
-// Light theme = day bake, dark theme = night bake.
+// There is one bake per time of day (day, sunset, night); src/theme.ts decides which one, from the time in Mumbai.
 
 const M = H / 1.75 // world units per metre (Vishal is 1.75 m)
 const SPOT: [number, number] = [-0.35, 0.25] // where he stands, in Blender metres
@@ -60,10 +60,26 @@ const SPOTS: { id: string; label: string; at: [number, number, number]; hit: num
   { id: 'bocconi', label: 'SDA Bocconi', at: [0.84, -1.62, 0.28], hit: 0.36, scrollTo: 'education' },
 ]
 
+// Logos and leaves keep their own pictures, so they are tinted to match the light of the moment
+const WHITE = new THREE.Color(1, 1, 1)
+const TINT = {
+  day: { img: new THREE.Color(1, 0.98, 0.95), leaf: new THREE.Color(1.0, 0.97, 0.88) },
+  sunset: { img: new THREE.Color(0.9, 0.7, 0.56), leaf: new THREE.Color(0.7, 0.47, 0.3) },
+  night: { img: new THREE.Color(0.6, 0.52, 0.45), leaf: new THREE.Color(0.3, 0.26, 0.2) },
+}
+
+// Things the camera can look at while scrolling, besides the clickable logo objects (Blender metres)
+export const LOOK_AT: Record<string, [number, number, number]> = {
+  brief: [-0.95, -2.45, 1.2], // left monitor: the market brief
+  garu: [0.42, -2.12, 1.0],
+  board: [-3.9, -2.07, 1.8], // idea / build / ship board
+  award: [-3.3, -2.8, 1.65], // two-star award, top of the bookcase
+}
+
 export function Room() {
   // Deferred: when the theme changes, the old room stays on screen until the other set of textures has arrived
-  const day = useDeferredValue(useTheme()) === 'light'
-  const mode = day ? 'day' : 'night'
+  const mode = useDeferredValue(useMode())
+  const day = mode === 'day'
   const gl = useThree((t) => t.gl)
   const { scene } = useGLTF(`${BASE}models/room${S}.glb`)
   const [shell, furn, pano] = useLoader(THREE.TextureLoader, ['shell', 'furn', 'pano'].map((n) => `${BASE}room/${n}_${mode}${S}.webp`))
@@ -107,12 +123,12 @@ export function Room() {
           toneMapped: false,
         })) as THREE.MeshBasicMaterial
         const base = src.map || src.emissiveMap ? new THREE.Color('#ffffff') : src.color.clone()
-        const tint = lit ? new THREE.Color(1, 1, 1) : img ? (day ? new THREE.Color(1, 0.98, 0.95) : new THREE.Color(0.6, 0.52, 0.45)) : day ? new THREE.Color(1.0, 0.97, 0.88) : new THREE.Color(0.3, 0.26, 0.2)
+        const tint = lit ? WHITE : img ? TINT[mode].img : TINT[mode].leaf
         basic.color.copy(base.multiply(tint))
         m.material = basic
       }
     })
-  }, [scene, shell, furn, pano, mats, gl, day])
+  }, [scene, shell, furn, pano, mats, gl, mode])
 
   const inner = toWorld(0, 0, 0)
   return (

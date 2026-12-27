@@ -4,6 +4,7 @@
 
 export interface Recognition {
   quote: string
+  pull?: string // the strongest part, copied word for word from `quote`; shown first
   name: string
   role: string // their current title, as on LinkedIn
   context: string // how they know Vishal
@@ -17,6 +18,7 @@ export const RECOGNITION: Recognition[] = [
     kind: 'letter',
     featured: true,
     slug: 'total-environment',
+    pull: 'The professionalism and ownership you’ve demonstrated have not only impacted the project but have also inspired those around you.',
     quote:
       'Your dedication, problem-solving mindset, and consistent focus on quality have played a pivotal role in moving this ambitious initiative forward. The professionalism and ownership you’ve demonstrated have not only impacted the project but have also inspired those around you.',
     name: 'Shailesh Goswami',
@@ -27,6 +29,7 @@ export const RECOGNITION: Recognition[] = [
     kind: 'recommendation',
     featured: true,
     slug: 'iqigai',
+    pull: 'What stands out most about Vishal is his reliability and strong sense of ownership.',
     quote:
       'Vishal played a pivotal role in leading the development of the Staffing Tool from the ground up, owning the initiative end-to-end and ensuring its successful delivery. What stands out most about Vishal is his reliability and strong sense of ownership.',
     name: 'Gurmeet Phougat',
@@ -37,6 +40,7 @@ export const RECOGNITION: Recognition[] = [
     kind: 'recommendation',
     featured: true,
     slug: 'mx-player',
+    pull: 'One of the most hardworking people that I have met.',
     quote:
       'One of the most hardworking people that I have met. I got a chance to work with Vishal at Mx Player. He was an efficient manager and made sure all things were completed on time so that our department doesn’t face any issues.',
     name: 'Prishita Gada',
@@ -45,6 +49,7 @@ export const RECOGNITION: Recognition[] = [
   },
   {
     kind: 'recommendation',
+    pull: 'He stood out as a leader, coordinating between the different aspects and responsibilities of the project.',
     quote:
       'Vishal’s structured thought process and drive played an important role in developing our project in collaboration with Google. He stood out as a leader, coordinating between the different aspects and responsibilities of the project.',
     name: 'Maximilian Borkowsky',

@@ -3,12 +3,12 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import Avatar from './Avatar'
 import { stickerRefs } from './SuitItems'
-import { Room, clampToRoom, toWorld } from './Room'
+import { Room, clampToRoom, toWorld, LOOK_AT } from './Room'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { useStore } from '../store'
 import { orbit } from './orbit'
 import { TOUR } from './tour'
-import { useTheme } from '../theme'
+import { useMode, useTheme, type Mode } from '../theme'
 
 // Hero scene: gradient backdrop, lights, the clay bust (Bust.tsx) wearing project stickers
 // (Stickers.tsx), and a camera that moves with page scroll.
@@ -81,11 +81,11 @@ function GradientBackground() {
 }
 
 // Lights for the avatar only (the room's own light is baked into its textures). They copy where the light comes
-// from in the room: by day the sun stands behind him over the skyline and the floor bounces warm light back up;
+// from in the room (at sunset, a low sun over the sea): by day the sun stands behind him over the skyline and the floor bounces warm light back up;
 // by night he is lit by the paper lantern and pendants, with the neon sign catching his shoulder from behind.
 type Dir = { at: [number, number, number]; k: number; c: string }
-const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs: Dir[]; env: number; face: number }> = {
-  light: {
+const LIGHTING: Record<Mode, { hemi: [string, string, number]; dirs: Dir[]; env: number; face: number }> = {
+  day: {
     hemi: ['#fff4e6', '#c08a55', 1.55],
     dirs: [
       { at: [0.7, 5, -8.7], k: 2.6, c: '#ffdcae' }, // sun, from behind
@@ -95,7 +95,18 @@ const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs:
     env: 0.28,
     face: 0.25,
   },
-  dark: {
+  sunset: {
+    hemi: ['#ffcbae', '#6b3a24', 1.05],
+    dirs: [
+      { at: [-2.7, 3.4, -9.6], k: 4.2, c: '#ff8d42' }, // low sun over the sea, behind him
+      { at: [-6, 4.5, 4], k: 0.95, c: '#ffa796' }, // pink sky
+      { at: [5, 5.5, 4.5], k: 1.3, c: '#ffcf9f' }, // lantern, just switched on
+      { at: [3, 5, -6], k: 0.5, c: '#3fe6cb' }, // neon sign
+    ],
+    env: 0.16,
+    face: 1.7,
+  },
+  night: {
     hemi: ['#ffe0c2', '#5a3826', 0.95],
     dirs: [
       { at: [5, 5.5, 4.5], k: 2.05, c: '#ffd2a6' }, // lantern
@@ -108,7 +119,7 @@ const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs:
   },
 }
 function Lights() {
-  const l = LIGHTING[useTheme() === 'light' ? 'light' : 'dark']
+  const l = LIGHTING[useMode()]
   const face = useMemo(() => {
     const t = new THREE.Object3D()
     t.position.set(0, FACE_Y + 0.25, 0)
@@ -131,15 +142,15 @@ function Lights() {
 function Env() {
   const gl = useThree((t) => t.gl)
   const scene = useThree((t) => t.scene)
-  const theme = useTheme()
+  const mode = useMode()
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl)
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
     pm.dispose()
   }, [gl, scene])
   useEffect(() => {
-    scene.environmentIntensity = LIGHTING[theme === 'light' ? 'light' : 'dark'].env
-  }, [scene, theme])
+    scene.environmentIntensity = LIGHTING[mode].env
+  }, [scene, mode])
   return null
 }
 
@@ -154,7 +165,26 @@ const FOCUS: Record<string, { dist: number; side: number }> = {
   mx: { dist: 3.4, side: 0.6 },
   bocconi: { dist: 4.0, side: 0.6 },
 }
-const FOCUS_SCROLL: Record<string, { dist: number; side: number; off?: [number, number, number] }> = FOCUS
+// While reading, the page column covers the right side, so the camera slides right until its subject stands in the
+// middle of the open space on the left. `d` is how far back it stands, `up` how much it looks down.
+// `yaw` walks the camera round its subject (radians, negative = from the left), to look past Vishal.
+const READ: Record<string, { d: number; up: number; yaw?: number }> = {
+  iqigai: { d: 4.4, up: 0.35 }, foyr: { d: 4.6, up: 0.35, yaw: -0.62 }, te: { d: 4.0, up: 0.45 }, mx: { d: 4.4, up: 0.35 },
+  xaviers: { d: 3.9, up: 0.4 }, bocconi: { d: 5.0, up: 1.0 }, brief: { d: 3.7, up: 0.7, yaw: 0.3 }, garu: { d: 3.4, up: 0.3 },
+  board: { d: 4.6, up: 0 }, award: { d: 4.4, up: 0 }, me: { d: 7.8, up: 0.15 },
+}
+const CASE_FOCUS: Record<string, string> = {
+  iqigai: 'iqigai', 'foyr-ideate': 'foyr', 'total-environment': 'te', 'mx-player': 'mx',
+  'indian-market-brief': 'brief', 'garu-animated-video': 'garu', 'pmpo-portal': 'board',
+}
+// Where a subject is; false when it isn't in the room
+function subject(id: string, out: THREE.Vector3): boolean {
+  if (id === 'me') return !!out.set(0, 2.55, 0)
+  if (LOOK_AT[id]) return !!out.set(...toWorld(...LOOK_AT[id]))
+  const g = stickerRefs.get(id)
+  if (g) g.getWorldPosition(out)
+  return !!g
+}
 // Drag (mouse) or swipe sideways (touch) to look around the scene. Outside explore mode it eases back on
 // release; in explore mode it stays where you leave it, goes all the way round, and the wheel zooms.
 const SKIP = 'a,button,input,textarea,select,[role="dialog"],.cm-modal,.case-modal,.chip,.explore-bar'
@@ -224,6 +254,9 @@ function CameraRig() {
   const wantPos = useMemo(() => new THREE.Vector3(), [])
   const zoom = useRef(0)
   const focusAmt = useRef(0)
+  const focusD = useRef(4.6)
+  const focusUp = useRef(0.2)
+  const focusYaw = useRef(0)
   const heroLiftRef = useRef(0.95)
   const focusPt = useMemo(() => new THREE.Vector3(), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
@@ -261,6 +294,13 @@ function CameraRig() {
     wantTarget.y -= 1.5 * pull
     wantPos.y -= 1.6 * pull
     wantPos.z += 5.2 * pull
+
+    // Wide screens, below the hero: stand Vishal in the open space left of the page column, never behind it
+    if (aspect >= 1.05 && window.innerWidth >= 1100) {
+      const s = 0.354 * aspect * 0.5 * wantPos.z * drift
+      wantPos.x += s
+      wantTarget.x += s
+    }
 
     // Phones: the About card (hero) and the footer (end) cover the lower half, so lift the figure into the open top half
     if (aspect < 1.05) {
@@ -314,28 +354,32 @@ function CameraRig() {
       wantPos.sub(wantTarget).multiplyScalar(orbit.zoom).add(wantTarget)
     }
 
-    const focusId = useStore.getState().focus
-    const item = focusId ? stickerRefs.get(focusId) : undefined
-    const wantF = !ex && item && aspect >= 1.05 && !atTop && !useStore.getState().active && end < 0.5 ? 1 : 0
-    focusAmt.current = THREE.MathUtils.lerp(focusAmt.current, wantF, 0.07)
-    if (item) item.getWorldPosition(focusPt)
+    const { active, focus } = useStore.getState()
+    const focusId = active ? CASE_FOCUS[active] ?? 'me' : focus
+    const wide = aspect >= 1.05 && window.innerWidth >= 1100
+    const on = !ex && wide && !!focusId && (active || !atTop) && (active || end < 0.5) && subject(focusId, tmp)
+    if (on) {
+      // glide from one subject to the next instead of jumping
+      if (focusAmt.current < 0.02) focusPt.copy(tmp)
+      else focusPt.lerp(tmp, 1 - Math.exp(-Math.min(delta, 0.1) * 3.2))
+      const r = READ[focusId!] ?? { d: 4.6, up: 0.2 }
+      const g = 1 - Math.exp(-Math.min(delta, 0.1) * 3.2)
+      focusD.current = THREE.MathUtils.lerp(focusD.current, r.d, g)
+      focusUp.current = THREE.MathUtils.lerp(focusUp.current, r.up, g)
+      focusYaw.current = THREE.MathUtils.lerp(focusYaw.current, r.yaw ?? 0, g)
+    }
+    focusAmt.current = THREE.MathUtils.lerp(focusAmt.current, on ? 1 : 0, 1 - Math.exp(-Math.min(delta, 0.1) * 3.2))
     const f = focusAmt.current
-    if (f > 0.001 && focusId) {
-      const fo = FOCUS_SCROLL[focusId] ?? { dist: 2.8, side: 0.7 }
-      if (fo.off) {
-        // side-on view: shift the look-at along the camera's right so the item still sits left of the text
-        const [ox, oy, oz] = fo.off
-        const len = Math.hypot(ox, oz)
-        tmp.set(focusPt.x + ox, focusPt.y + oy, focusPt.z + oz + back * 0.6)
-        wantPos.lerp(tmp, f)
-        tmp.set(focusPt.x + (oz / len) * fo.side, focusPt.y, focusPt.z + (ox / len) * fo.side)
-        wantTarget.lerp(tmp, f)
-      } else {
-        tmp.set(focusPt.x + fo.side, focusPt.y + 0.05, focusPt.z + fo.dist + back * 0.6)
-        wantPos.lerp(tmp, f)
-        tmp.set(focusPt.x + fo.side, focusPt.y, focusPt.z)
-        wantTarget.lerp(tmp, f)
-      }
+    if (f > 0.001) {
+      const side = 0.354 * aspect * (active ? 0.56 : 0.5) * focusD.current
+      const sy = Math.sin(focusYaw.current)
+      const cy = Math.cos(focusYaw.current)
+      const sx = side * cy // the camera's own right, so the subject lands in the same spot from any angle
+      const sz = -side * sy
+      tmp.set(focusPt.x + sx + sy * focusD.current, focusPt.y + focusUp.current, focusPt.z + sz + cy * focusD.current)
+      wantPos.lerp(tmp, f)
+      tmp.set(focusPt.x + sx, focusPt.y, focusPt.z + sz)
+      wantTarget.lerp(tmp, f)
     }
 
     // ease the drag offset back to centre once let go, and apply it around the look-at point
@@ -357,7 +401,7 @@ function CameraRig() {
     // While the poster loader (#boot) still covers the page, jump straight to the framing instead of gliding,
     // so the scene it fades into is already settled (no rise from the default camera position)
     const booting = !!document.getElementById('boot')
-    const k = booting ? 1 : ex === 'tour' ? 1 - Math.exp(-Math.min(delta, 0.1) * 2.4) : 0.08
+    const k = booting ? 1 : ex === 'tour' ? 1 - Math.exp(-Math.min(delta, 0.1) * 2.4) : 1 - Math.exp(-Math.min(delta, 0.1) * 5)
     clampToRoom(wantPos) // walls are never crossed, so the outside of the room stays hidden
     cam.position.lerp(wantPos, k)
     target.lerp(wantTarget, k)

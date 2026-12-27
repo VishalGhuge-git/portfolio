@@ -6,6 +6,7 @@ import { quoteFor } from '../data/recognition'
 import ScrollTopButton from './ScrollTopButton'
 import { useStore } from '../store'
 import { track } from '../analytics'
+import { ProjectArt, PROJECT_LOOK } from './ProjectArt'
 
 const MarkdownBody = lazy(() => import('./MarkdownBody'))
 
@@ -177,6 +178,7 @@ function WorkDetail({
   }, [doc])
   const title = (doc && doc.title) || item.name
   const banner = doc && doc.banner
+  const look = item.slug ? PROJECT_LOOK[item.slug] : undefined
   // 有 md 详情时展示完整信息；无 md 时详情页只保留标题 + 统一占位文案
   const link = doc ? doc.link || item.link : null
   // The card's proof tags lead; the md tags are only a fallback
@@ -221,7 +223,15 @@ function WorkDetail({
           ✕
         </button>
 
-        {banner && !bannerError ? (
+        {look ? (
+          <header className={`pj-hero ${look.cls}`}>
+            <h3>{title}</h3>
+            {sub && <p className="pj-sub">{sub}</p>}
+            <p className="pj-big">{look.big}</p>
+            <p className="pj-label">{look.label}</p>
+            {item.slug !== 'foyr-ideate' && <ProjectArt slug={item.slug!} base={import.meta.env.BASE_URL} />}
+          </header>
+        ) : banner && !bannerError ? (
           <div className="wk-detail-banner">
             <img src={banner} alt={title} onError={() => setBannerError(true)} />
           </div>

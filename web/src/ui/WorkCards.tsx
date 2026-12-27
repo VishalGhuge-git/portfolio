@@ -3,6 +3,10 @@ import { motion } from 'framer-motion'
 import { WORKS, type WorkListItem } from '../data/works'
 import { useStore } from '../store'
 import { track } from '../analytics'
+import { ProjectArt, PROJECT_LOOK } from './ProjectArt'
+
+// Which 3D object the camera looks at while a card is on screen (ids: Room.tsx)
+const FOCUS_ID: Record<string, string> = { iqigai: 'iqigai', 'foyr-ideate': 'foyr', 'total-environment': 'te', 'mx-player': 'mx', 'indian-market-brief': 'brief', 'garu-animated-video': 'garu', 'pmpo-portal': 'board' }
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const BASE = import.meta.env.BASE_URL
@@ -49,8 +53,41 @@ function Reveal({ i, children }: { i: number; children: React.ReactNode }) {
 function WorkCard({ it, n }: { it: WorkListItem; n?: number }) {
   const setActive = useStore((s) => s.setActive)
   const key = it.slug || it.name
+  const look = PROJECT_LOOK[key]
+  if (look)
+    return (
+      <div className={`pj ${look.cls}`} data-focus={FOCUS_ID[key]}>
+        <button
+          type="button"
+          className="work-card-hit"
+          aria-label={`Open case study: ${it.name}`}
+          onClick={() => {
+            track('work_card_click', key)
+            setActive(key)
+          }}
+        />
+        <div className="pj-top">
+          <b className="pj-name">{it.name}</b>
+          <span className="pj-kind">{it.tags?.[0]}</span>
+        </div>
+        <p className="pj-big">{look.big}</p>
+        <p className="pj-label">{look.label}</p>
+        <ProjectArt slug={key} base={BASE} />
+        <p className="pj-line">{it.meta}</p>
+        <div className="pj-foot">
+          <span className="pj-go" aria-hidden="true">
+            Read case study →
+          </span>
+          {it.link && (
+            <a className="pj-live" href={it.link} target="_blank" rel="noopener noreferrer" onClick={() => track('work_live_click', key)}>
+              Try it live <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    )
   return (
-    <div className="work-card">
+    <div className="work-card" data-focus={FOCUS_ID[key]}>
       <button
         type="button"
         className="work-card-hit"
@@ -161,7 +198,7 @@ export function BuiltWithAI() {
       <ul className="build-list">
         {items.map((it, i) => (
           <Reveal key={it.slug} i={i}>
-            <div className={`build-card${it.landscape ? ' is-landscape' : ''}`}>
+            <div className={`build-card${it.landscape ? ' is-landscape' : ''}`} data-focus={FOCUS_ID[it.slug || '']}>
               <BuildVideo it={it} />
               <span className="build-name">{it.name}</span>
               {it.tagline && <span className="build-line">{it.tagline}</span>}
