@@ -84,7 +84,7 @@ function GradientBackground() {
 // from in the room: by day the sun stands behind him over the skyline and the floor bounces warm light back up;
 // by night he is lit by the paper lantern and pendants, with the neon sign catching his shoulder from behind.
 type Dir = { at: [number, number, number]; k: number; c: string }
-const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs: Dir[]; env: number }> = {
+const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs: Dir[]; env: number; face: number }> = {
   light: {
     hemi: ['#fff4e6', '#c08a55', 1.55],
     dirs: [
@@ -93,22 +93,32 @@ const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs:
       { at: [3, 3.5, 7], k: 1.05, c: '#ffe8d0' }, // bounce from the room in front of him
     ],
     env: 0.28,
+    face: 0.25,
   },
   dark: {
-    hemi: ['#ffd9b4', '#4a2c1c', 0.75],
+    hemi: ['#ffe0c2', '#5a3826', 0.95],
     dirs: [
       { at: [5, 5.5, 4.5], k: 2.05, c: '#ffd2a6' }, // lantern
       { at: [-2.5, 6, -5], k: 1.1, c: '#ffcf9b' }, // desk pendant behind him
       { at: [3, 5, -6], k: 0.9, c: '#3fe6cb' }, // neon sign
       { at: [-6, 3, 3], k: 0.6, c: '#93a6e8' }, // night sky
     ],
-    env: 0.08,
+    env: 0.12,
+    face: 2.6,
   },
 }
 function Lights() {
   const l = LIGHTING[useTheme() === 'light' ? 'light' : 'dark']
+  const face = useMemo(() => {
+    const t = new THREE.Object3D()
+    t.position.set(0, FACE_Y + 0.25, 0)
+    return t
+  }, [])
   return (
     <>
+      {/* soft portrait light on the face only, so it stays readable at night while the suit keeps the room's mood */}
+      <primitive object={face} />
+      <spotLight position={[1.3, 4.7, 4.6]} target={face} angle={0.2} penumbra={1} decay={0} intensity={l.face} color="#ffe9d6" />
       <hemisphereLight args={l.hemi} key={l.hemi[0]} />
       {l.dirs.map((d) => (
         <directionalLight key={d.c} position={d.at} intensity={d.k} color={d.c} />
