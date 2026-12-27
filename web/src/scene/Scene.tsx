@@ -80,32 +80,56 @@ function GradientBackground() {
   )
 }
 
+// Lights for the avatar only (the room's own light is baked into its textures). They copy where the light comes
+// from in the room: by day the sun stands behind him over the skyline and the floor bounces warm light back up;
+// by night he is lit by the paper lantern and pendants, with the neon sign catching his shoulder from behind.
+type Dir = { at: [number, number, number]; k: number; c: string }
+const LIGHTING: Record<'light' | 'dark', { hemi: [string, string, number]; dirs: Dir[]; env: number }> = {
+  light: {
+    hemi: ['#fff4e6', '#c08a55', 1.55],
+    dirs: [
+      { at: [0.7, 5, -8.7], k: 2.6, c: '#ffdcae' }, // sun, from behind
+      { at: [-7, 4, 1.5], k: 0.9, c: '#cfe4ff' }, // sky through the left window
+      { at: [3, 3.5, 7], k: 1.05, c: '#ffe8d0' }, // bounce from the room in front of him
+    ],
+    env: 0.28,
+  },
+  dark: {
+    hemi: ['#ffd9b4', '#4a2c1c', 0.75],
+    dirs: [
+      { at: [5, 5.5, 4.5], k: 2.05, c: '#ffd2a6' }, // lantern
+      { at: [-2.5, 6, -5], k: 1.1, c: '#ffcf9b' }, // desk pendant behind him
+      { at: [3, 5, -6], k: 0.9, c: '#3fe6cb' }, // neon sign
+      { at: [-6, 3, 3], k: 0.6, c: '#93a6e8' }, // night sky
+    ],
+    env: 0.08,
+  },
+}
 function Lights() {
+  const l = LIGHTING[useTheme() === 'light' ? 'light' : 'dark']
   return (
     <>
-      {/* soft sky/ground fill keeps the clay shadows warm instead of black */}
-      <hemisphereLight args={['#fff4ea', '#5b5a4a', 1.0]} />
-      {/* warm key from the front-right */}
-      <directionalLight position={[4, 6, 6]} intensity={2.4} color="#ffd9c0" />
-      {/* cool fill from the left */}
-      <directionalLight position={[-6, 2, 4]} intensity={1.0} color="#a9c8ff" />
-      {/* rim light from behind lifts the silhouette off the background */}
-      <directionalLight position={[0, 4, -6]} intensity={1.6} color="#ffffff" />
+      <hemisphereLight args={l.hemi} key={l.hemi[0]} />
+      {l.dirs.map((d) => (
+        <directionalLight key={d.c} position={d.at} intensity={d.k} color={d.c} />
+      ))}
     </>
   )
 }
 
-// Soft studio reflections so the gold pins and leather read as metal and leather.
+// Soft studio reflections, kept low so the avatar takes his light from the room.
 function Env() {
   const gl = useThree((t) => t.gl)
   const scene = useThree((t) => t.scene)
+  const theme = useTheme()
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl)
-    const tex = pm.fromScene(new RoomEnvironment(), 0.04).texture
-    scene.environment = tex
-    scene.environmentIntensity = 0.5
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
     pm.dispose()
   }, [gl, scene])
+  useEffect(() => {
+    scene.environmentIntensity = LIGHTING[theme === 'light' ? 'light' : 'dark'].env
+  }, [scene, theme])
   return null
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useDeferredValue, useEffect, useMemo } from 'react'
 import { useLoader, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -14,6 +14,15 @@ import { BASE, Hot } from './SuitItems'
 const M = H / 1.75 // world units per metre (Vishal is 1.75 m)
 const SPOT: [number, number] = [-0.35, 0.25] // where he stands, in Blender metres
 const YAW = 0.586 // turns the room so the scroll camera looks into the glass corner
+
+// Phones get a lighter copy (about half the download, a quarter of the texture memory). index.html decides, because
+// it also starts these downloads early; the check here is only a fallback.
+declare global {
+  interface Window {
+    __lite?: boolean
+  }
+}
+const S = (window.__lite ?? Math.min(window.screen.width, window.screen.height) < 700) ? '_s' : ''
 
 const c = Math.cos(YAW)
 const s = Math.sin(YAW)
@@ -52,11 +61,12 @@ const SPOTS: { id: string; label: string; at: [number, number, number]; hit: num
 ]
 
 export function Room() {
-  const day = useTheme() === 'light'
+  // Deferred: when the theme changes, the old room stays on screen until the other set of textures has arrived
+  const day = useDeferredValue(useTheme()) === 'light'
   const mode = day ? 'day' : 'night'
   const gl = useThree((t) => t.gl)
-  const { scene } = useGLTF(`${BASE}models/room.glb`)
-  const [shell, furn, pano] = useLoader(THREE.TextureLoader, ['shell', 'furn', 'pano'].map((n) => `${BASE}room/${n}_${mode}.webp`))
+  const { scene } = useGLTF(`${BASE}models/room${S}.glb`)
+  const [shell, furn, pano] = useLoader(THREE.TextureLoader, ['shell', 'furn', 'pano'].map((n) => `${BASE}room/${n}_${mode}${S}.webp`))
 
   const mats = useMemo(() => ({
     shell: new THREE.MeshBasicMaterial({ toneMapped: false }),

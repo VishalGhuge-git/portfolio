@@ -9,9 +9,9 @@ export const HEIGHT = 4.2 // world height of the avatar
 const TURN = 0.22 // how far the body turns toward the cursor (radians)
 
 // Glow on the suit: a warm gold edge light (rim) plus a soft cool sheen. Suit fabric only, not skin or hair.
-const GLOW = { color: new THREE.Color('#ffc58a'), dark: 1.0, light: 0.5 } // light mode: half strength, so it stays subtle
+const GLOW = { color: new THREE.Color('#ffc58a'), dark: 0.22, light: 0.1 } // faint: the room's own light now shapes the edges
 const glowK = { value: GLOW.dark } // shared by the shader; eased between dark and light in useFrame
-const CURSOR_LIGHT = { color: '#ffd2a1', intensity: 7, dark: 1, light: 0.55 } // warm light that follows the cursor (desktop only)
+const CURSOR_LIGHT = { color: '#ffd2a1', intensity: 7, dark: 0.3, light: 0.12 } // warm light that follows the cursor (desktop only)
 
 export interface SurfaceFrame {
   position: THREE.Vector3

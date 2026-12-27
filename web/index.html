@@ -17,15 +17,15 @@
       content="Product Manager at Fractal Analytics. Case studies: iqigai (AI staffing platform with 5,276+ daily users), a 300+ screen 3D design tool, an AI MVP in 5 months, and 56 shows live in a week at Amazon MX Player."
     />
     <meta property="og:url" content="https://vishalghuge-git.github.io/portfolio/" />
-    <meta property="og:image" content="https://vishalghuge-git.github.io/portfolio/og.png?v=17" />
+    <meta property="og:image" content="https://vishalghuge-git.github.io/portfolio/og.jpg?v=18" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Vishal Ghuge's portfolio: a 3D studio with his work and case studies" />
+    <meta property="og:image:alt" content="Vishal Ghuge's portfolio: his 3D studio at night, with Mumbai outside the windows" />
     <meta property="og:site_name" content="Vishal Ghuge · AI Product Manager" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Vishal Ghuge · AI Product Manager" />
     <meta name="twitter:description" content="AI and SaaS products from 0 to 1. Case studies from Fractal, Foyr, Total Environment and Amazon MX Player." />
-    <meta name="twitter:image" content="https://vishalghuge-git.github.io/portfolio/og.png?v=17" />
+    <meta name="twitter:image" content="https://vishalghuge-git.github.io/portfolio/og.jpg?v=18" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -42,6 +42,14 @@
     </noscript>
     <script>
       try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) {}
+      // Start the room's files right away, before the app code: the current theme only, and the light copy on phones
+      ;(function () {
+        var c = navigator.connection || {}, s = window.__lite = Math.min(screen.width, screen.height) < 700 || !!c.saveData
+        var x = s ? '_s' : '', m = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
+        function pre(as, href) { var l = document.createElement('link'); l.rel = 'preload'; l.as = as; l.href = '%BASE_URL%' + href; l.crossOrigin = 'anonymous'; document.head.appendChild(l) }
+        pre('fetch', 'models/room' + x + '.glb')
+        ;['shell', 'furn', 'pano'].forEach(function (n) { pre('image', 'room/' + n + '_' + m + x + '.webp') })
+      })()
     </script>
     <style>
       /* Instant boot loader: a soft poster of the real 3D scene (blur baked into the image, no CSS filters, so the
