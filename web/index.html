@@ -53,6 +53,25 @@
       #boot .bp{position:absolute;inset:0;background:url(./loader/poster-dark-p45.webp) center/auto 100% no-repeat;opacity:.5}
       #boot .bg{position:absolute;inset:0;background:linear-gradient(to top,#0a0c14 0%,rgba(10,12,20,.8) 14%,rgba(10,12,20,0) 42%)}
       #boot .bt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .4s ease}
+      /* 3D cube: hops and flips while loading; a tap makes it jump and spin. CSS transforms only, so it stays smooth while the scene loads */
+      #boot .cw{position:relative;width:132px;height:150px;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;perspective:620px}
+      #boot .cw:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:16px}
+      #boot .cw *{pointer-events:none}
+      #boot .cs{position:absolute;left:50%;bottom:4px;width:78px;height:15px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));animation:cShade 1.1s infinite}
+      #boot .ct,#boot .cj,#boot .cv,#boot .cr{position:absolute;inset:0;transform-style:preserve-3d}
+      #boot .cj{transform-origin:50% 92%;animation:cHop 1.1s infinite}
+      #boot .cv{transform:translateY(38px) rotateX(-24deg) rotateY(-38deg)}
+      #boot .cr{animation:cFlip 4.4s infinite}
+      #boot .cr i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:11px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -14px 22px rgba(0,0,0,.14)}
+      #boot .cr i:nth-child(1){--c:#f2a93b;transform:translateZ(28px)}
+      #boot .cr i:nth-child(2){--c:#f2a93b;transform:rotateY(180deg) translateZ(28px)}
+      #boot .cr i:nth-child(3){--c:#1f7a84;transform:rotateY(90deg) translateZ(28px)}
+      #boot .cr i:nth-child(4){--c:#1f7a84;transform:rotateY(-90deg) translateZ(28px)}
+      #boot .cr i:nth-child(5){--c:#e2674a;transform:rotateX(90deg) translateZ(28px)}
+      #boot .cr i:nth-child(6){--c:#e2674a;transform:rotateX(-90deg) translateZ(28px)}
+      @keyframes cHop{0%,100%{transform:scale(1.13,.84);animation-timing-function:ease-out}14%{transform:scale(.95,1.07);animation-timing-function:cubic-bezier(.2,.7,.4,1)}48%{transform:translateY(-40px);animation-timing-function:cubic-bezier(.6,0,.8,.4)}84%{transform:scale(.97,1.05);animation-timing-function:ease-in}}
+      @keyframes cShade{0%,100%{transform:scale(1.15);opacity:1}48%{transform:scale(.55);opacity:.45}84%{transform:scale(1);opacity:.95}}
+      @keyframes cFlip{0%,3%{transform:rotateX(0)}21%,28%{transform:rotateX(-90deg)}46%,53%{transform:rotateX(-180deg)}71%,78%{transform:rotateX(-270deg)}96%,100%{transform:rotateX(-360deg)}}
       #boot b{font-size:15px;font-weight:600;letter-spacing:-.01em}
       #boot .bb{width:160px;height:2px;border-radius:2px;background:rgba(244,241,234,.2);overflow:hidden}
       #boot .bb i{display:block;height:100%;width:30%;border-radius:2px;background:currentColor;animation:bootGo 1.6s ease-in-out infinite}
@@ -74,7 +93,7 @@
       html[data-theme=light] #boot .bg{background:linear-gradient(to top,#eceff4 0%,rgba(236,239,244,.8) 14%,rgba(236,239,244,0) 42%)}
       html[data-theme=light] #boot .bb{background:rgba(27,31,42,.18)}
       @keyframes bootGo{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
-      @media (prefers-reduced-motion:reduce){#boot .bb i{animation:none;width:45%}#boot{transition:none}}
+      @media (prefers-reduced-motion:reduce){#boot .bb i{animation:none;width:45%}#boot .cs,#boot .cj,#boot .cr{animation:none}#boot .cr{transform:none}#boot{transition:none}}
     </style>
     <link rel="preload" as="fetch" href="%BASE_URL%models/suit.glb" crossorigin="anonymous" />
     <link rel="preload" as="image" href="%BASE_URL%stickers/xaviers.png" crossorigin="anonymous" />
@@ -82,7 +101,30 @@
   </head>
   <body>
     <noscript><div style="font:16px/1.5 system-ui;color:#f4f1ea;background:#0a0e16;padding:32px;min-height:100vh"><h1>Vishal Ghuge · AI Product Manager</h1><p>AI and SaaS products from 0 to 1. Product Manager at Fractal Analytics, Mumbai.</p><p><a style="color:#ffd9b3" href="./Vishal_Ghuge_CV.pdf">Download CV</a> · <a style="color:#ffd9b3" href="mailto:vishalghuge26@gmail.com">vishalghuge26@gmail.com</a></p><h2>Work</h2><ul><li><b>iqigai</b>: matches bench people to open roles and explains every recommendation. 5,276+ daily users; PM selection rate up from 10% to 50%.</li><li><b>Total Environment</b>: a web 3D design tool and buyer portal. 300+ screens, rolled out organisation-wide.</li><li><b>Foyr Ideate</b>: AI interior design, from 0 to MVP in 5 months.</li><li><b>Amazon MX Player</b>: 300,000+ content units, +50% output in a month, 56 shows live in a week.</li></ul><p>The full portfolio is an interactive 3D site and needs JavaScript.</p></div></noscript>
-    <div id="boot" role="status" aria-label="Loading"><div class="bp"></div><div class="bg"></div><div class="bt"><b>Vishal Ghuge</b><div class="bb"><i></i></div><small>Loading the 3D room</small></div></div>
+    <div id="boot" role="status" aria-label="Loading"><div class="bp"></div><div class="bg"></div><div class="bt"><button class="cw" type="button" aria-label="Make the cube jump"><span class="cs"></span><span class="ct"><span class="cj"><span class="cv"><span class="cr"><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span></span></button><b>Vishal Ghuge</b><div class="bb"><i></i></div><small>Tap the cube</small></div></div>
+    <script>
+      // Every tap: jump and spin. Quick taps in a row go higher.
+      (function () {
+        var w = document.querySelector('#boot .cw'), t = w && w.querySelector('.ct'), n = 0, last = 0
+        if (!w || !t.animate) return
+        w.addEventListener('pointerdown', hit)
+        w.addEventListener('keydown', function (e) { if (!e.repeat && (e.key === ' ' || e.key === 'Enter')) hit() })
+        function hit() {
+          var now = performance.now()
+          n = now - last < 700 ? Math.min(n + 1, 6) : 1
+          last = now
+          if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+          var up = 34 + n * 13, dir = n % 2 ? 1 : -1
+          t.animate([
+            { transform: 'translateY(0) rotateY(0) scale(1.12,.86)', easing: 'cubic-bezier(.15,.75,.35,1)' },
+            { transform: 'translateY(-' + up + 'px) rotateY(' + dir * 180 + 'deg) scale(.96,1.06)', offset: .42, easing: 'cubic-bezier(.6,0,.85,.45)' },
+            { transform: 'translateY(0) rotateY(' + dir * 360 + 'deg) scale(1.14,.84)', offset: .82, easing: 'ease-out' },
+            { transform: 'translateY(0) rotateY(' + dir * 360 + 'deg) scale(1)' }
+          ], { duration: 560 + n * 30 })
+          if (navigator.vibrate) try { navigator.vibrate(8) } catch (e) {}
+        }
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
