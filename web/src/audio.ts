@@ -68,6 +68,13 @@ export function toggleMusic() {
   else start()
 }
 
+/** The game has its own sound: the music steps aside while it is open and comes back after */
+export function holdMusic(hold: boolean) {
+  if (!el || !playing) return
+  if (hold) el.pause()
+  else el.play().catch(() => {})
+}
+
 export function useMusicPlaying(): boolean {
   return useSyncExternalStore(
     (f) => { subs.add(f); return () => subs.delete(f) },

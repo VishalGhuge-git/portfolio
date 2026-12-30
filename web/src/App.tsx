@@ -11,6 +11,7 @@ import { About, KindWords } from './ui/AboutKind'
 import { CaseStudyHost } from './ui/Works'
 import ScrollTopButton from './ui/ScrollTopButton'
 import ExploreBar from './ui/ExploreBar'
+import Escape from './ui/Escape'
 import { resetView } from './scene/orbit'
 import ContactModal, { LINKEDIN_URL, MAIL_HREF, PHONE, PhoneIcon } from './ui/ContactModal'
 import { SOCIAL_ICONS } from './ui/SocialIcons'
@@ -420,6 +421,7 @@ function Contact() {
 }
 
 export default function App() {
+  const inGame = useStore((s) => s.playing)
   useSceneFocus()
   const theme = useTheme()
   const { scrollY } = useScroll()
@@ -450,7 +452,7 @@ export default function App() {
         {/* The page content sits on top of the canvas and takes the pointer events, so the 3D scene
             listens on #root instead (events bubble up to it). That keeps eye-follow and the
             clickable stickers working. */}
-        {HAS_WEBGL && (
+        {HAS_WEBGL && !inGame && (
         <Canvas
           eventSource={document.getElementById('root') as HTMLElement}
           eventPrefix="client"
@@ -463,6 +465,7 @@ export default function App() {
             const el = gl.domElement
             let t = 0
             el.addEventListener('webglcontextlost', (e) => {
+              if (!el.isConnected || useStore.getState().playing) return // taken down on purpose while the game is open
               e.preventDefault()
               track('webgl_lost', 'scene')
               t = window.setTimeout(() => {
@@ -502,6 +505,7 @@ export default function App() {
       <CaseStudyHost />
       <PageTopButton />
       <ExploreBar />
+      {HAS_WEBGL && <Escape />}
       <StickerHint opacity={heroChromeOpacity} />
 
       {/* Full-screen film grain (multiply blend) */}

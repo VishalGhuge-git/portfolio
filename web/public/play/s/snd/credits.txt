@@ -1,0 +1,10 @@
+Sounds in this folder
+
+Recordings, all CC0 1.0 (public domain):
+- Kenney (kenney.nl): footsteps, glass, metal, wood, doors, cloth, coins, clicks
+- OpenGameArt authors and Freesound authors through FSD50K: traffic, horns, cycle bell, crow, dog, gull, wings, camera, applause, frying, car start
+  (both sets collected in the npm package "game-sound-effects")
+- Freesound: street morning by keng-wai-chane-chick-te (448378), waves by florianreichelt (450755), rain by ali.k (156049),
+  crowd by epicwizard (394290), train by joshs (260105), collected in github.com/abetusk/noixer
+
+Made for this project: the engines, the tea stall radio tune, the menu notes, the fireworks and the street echo.

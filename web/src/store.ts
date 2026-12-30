@@ -14,6 +14,9 @@ interface StoreState {
   // 3D explore mode: free camera views of Vishal / the desk, instead of the scroll-driven camera
   explore: null | 'person' | 'desk' | 'wide' | 'tour'
   setExplore: (v: null | 'person' | 'desk' | 'wide' | 'tour') => void
+  // the game ("Break glass") is open over the page; the 3D room is taken down meanwhile so phones have the memory for it
+  playing: boolean
+  setPlaying: (v: boolean) => void
   tourIdx: number
   setTourIdx: (i: number) => void
   tourPlaying: boolean
@@ -28,6 +31,8 @@ export const useStore = create<StoreState>((set) => ({
   setFocus: (id) => set((st) => (st.focus === id ? st : { focus: id })),
   explore: null,
   setExplore: (v) => set({ explore: v }),
+  playing: false,
+  setPlaying: (v) => set({ playing: v }),
   tourIdx: 0,
   setTourIdx: (i) => set({ tourIdx: i }),
   tourPlaying: true,

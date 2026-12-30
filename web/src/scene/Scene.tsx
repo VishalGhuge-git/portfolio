@@ -258,6 +258,7 @@ function CameraRig() {
   const focusUp = useRef(0.2)
   const focusYaw = useRef(0)
   const heroLiftRef = useRef(0.95)
+  const born = useRef(0) // frames since the scene appeared: it also comes back after the game, already framed
   const focusPt = useMemo(() => new THREE.Vector3(), [])
   const tmp = useMemo(() => new THREE.Vector3(), [])
   useFrame((state, delta) => {
@@ -400,12 +401,36 @@ function CameraRig() {
     // Tour moves glide with time-based damping (same feel at any frame rate); everything else keeps the snappier follow
     // While the poster loader (#boot) still covers the page, jump straight to the framing instead of gliding,
     // so the scene it fades into is already settled (no rise from the default camera position)
-    const booting = !!document.getElementById('boot')
+    const booting = !!document.getElementById('boot') || born.current++ < 20
     const k = booting ? 1 : ex === 'tour' ? 1 - Math.exp(-Math.min(delta, 0.1) * 2.4) : 1 - Math.exp(-Math.min(delta, 0.1) * 5)
     clampToRoom(wantPos) // walls are never crossed, so the outside of the room stays hidden
     cam.position.lerp(wantPos, k)
     target.lerp(wantTarget, k)
     cam.lookAt(target)
+  })
+  return null
+}
+
+// The "Break glass" sign (src/ui/Escape.tsx) is a normal button, kept on the window as the camera moves.
+// Two windows, because phones only see the one on the left. Blender metres.
+const SIGN_WIDE = new THREE.Vector3(...toWorld(-3.98, 0.95, 1.98))
+const SIGN_TALL = new THREE.Vector3(...toWorld(-0.95, -2.9, 2.42))
+function SignAnchor() {
+  const v = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ camera, size }) => {
+    const el = document.getElementById('break-glass')
+    if (!el) return
+    const tall = size.width / size.height < 1.05
+    v.copy(tall ? SIGN_TALL : SIGN_WIDE)
+    const far = v.distanceTo(camera.position)
+    v.project(camera)
+    const w = el.offsetWidth / 2
+    const h = el.offsetHeight / 2
+    const x = THREE.MathUtils.clamp((v.x * 0.5 + 0.5) * size.width, w + 8, size.width - w - 8)
+    const y = Math.max((-v.y * 0.5 + 0.5) * size.height, h + 78) // never under the top bar
+    const k = tall ? 1 : THREE.MathUtils.clamp(15 / far, 0.85, 1.15)
+    el.style.transform = `translate(${(x - w).toFixed(1)}px, ${(y - h).toFixed(1)}px) scale(${k.toFixed(3)})`
+    el.dataset.on = v.z < 1 ? '1' : ''
   })
   return null
 }
@@ -419,6 +444,7 @@ export default function Scene() {
       <Avatar />
       <Room />
       <CameraRig />
+      <SignAnchor />
     </>
   )
 }
