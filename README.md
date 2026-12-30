@@ -44,6 +44,8 @@ Each sticker on the bust opens a project: hover shows its name, click opens the 
 
 Pushing to `main` builds `web/` and publishes to GitHub Pages (`.github/workflows`). The build uses relative paths, so `web/dist` also works on Netlify, Vercel or any static host.
 
-## Credits and licence
+## Copyright
 
-The scene structure, scroll choreography and gallery are adapted from [dayinji/sen-3d-resume](https://github.com/dayinji/sen-3d-resume), MIT licensed (see `LICENSE`). None of that project's personal content, character model or logos is used here; see `NOTICE`.
+(c) 2026 Vishal Ghuge. All rights reserved. This project is public to view, not to reuse. See [`LICENSE`](LICENSE).
+
+Some of the scene structure and the gallery are adapted from [dayinji/sen-3d-resume](https://github.com/dayinji/sen-3d-resume) under the MIT licence. That and other people's work are listed in [`NOTICE`](NOTICE).

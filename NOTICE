@@ -1,23 +1,31 @@
 # NOTICE
 
-This project is Vishal Ghuge's personal portfolio.
+(c) 2026 Vishal Ghuge. All rights reserved, except for the items below. See LICENSE.
 
-## Code origin
+## Code by others
 
-The scroll-driven scene structure, gallery, loading screen and film-grain overlay are adapted
-from https://github.com/dayinji/sen-3d-resume (MIT, Copyright (c) the original author).
-The original licence text is kept in `LICENSE` as the MIT licence requires.
+- The scroll-driven scene structure, gallery, film-grain overlay and some styles are adapted from
+  https://github.com/dayinji/sen-3d-resume, MIT, Copyright (c) 2026 Sen Zheng (SEN).
+  The licence text is in LICENSES/sen-3d-resume-MIT.txt. None of that project's personal
+  content, character, logos or images is used.
+- Libraries, each under its own licence: three.js, React, react-three-fiber, drei,
+  react-three-postprocessing, framer-motion, zustand, react-markdown, remark-gfm, rehype-raw.
 
-## What was NOT reused
+## 3D character
 
-The original author's personal content is not licensed for reuse and has been removed:
-name and likeness, the 3D character model, résumé data, work write-ups, brand logos and images,
-social links, and the environment HDR (`env.hdr`, licence unverified).
+- Base character model created with Meshy (https://www.meshy.ai) from Vishal Ghuge's own photo, then edited,
+  rigged and animated for this project.
 
-## Content in this repo
+## Fonts
 
-Résumé facts, project descriptions and case studies are © Vishal Ghuge. All rights reserved.
+- Inter, Cormorant Upright and Mansalva, SIL Open Font License.
 
-## Third-party assets
+## Recorded sounds in the game
 
-- Fonts: Cormorant Upright and Mansalva (Google Fonts, SIL Open Font License). Keep their licences if you ship the bundled files in `web/public/fonts/`.
+- CC0 (public domain) recordings, listed in web/public/play/s/snd/credits.txt.
+
+## Names, logos and quotes
+
+- Company, product and school names and logos belong to their owners and are shown only to
+  describe work and education.
+- Letters and recommendations belong to the people who wrote them.

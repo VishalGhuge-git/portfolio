@@ -390,7 +390,7 @@ function Contact() {
       <p className="closing-links">
         <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" onClick={() => track('linkedin_click', 'closing')}>LinkedIn</a>
         <a href={`tel:${PHONE}`} onClick={() => track('call_click', 'closing')}>Call</a>
-        <span>© {new Date().getFullYear()} Vishal Ghuge</span>
+        <span>© {new Date().getFullYear()} Vishal Ghuge. All rights reserved.</span>
       </p>
     </section>
     <footer className="contact" id="contact" lang="en">
@@ -412,7 +412,7 @@ function Contact() {
         </nav>
       </div>
       <div className="foot-meta">
-        <span>© {new Date().getFullYear()} Vishal Ghuge</span>
+        <span>© {new Date().getFullYear()} Vishal Ghuge. All rights reserved.</span>
         <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Back to top</button>
       </div>
     </footer>

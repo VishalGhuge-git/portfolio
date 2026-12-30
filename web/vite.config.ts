@@ -1,10 +1,27 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const OWNER = '(c) 2026 Vishal Ghuge. All rights reserved. https://vishalghuge-git.github.io/portfolio/'
+
 export default defineConfig({
   // 打包后资源用相对路径（dist/index.html 引用 ./assets/...，可放任意子目录/直接打开）
   base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      // The copyright line on the finished page, script and styles
+      name: 'owner',
+      enforce: 'post',
+      transformIndexHtml: (html) => html.replace('</title>', `</title><meta name="copyright" content="${OWNER}"><link rel="license" href="licenses.txt">`),
+      generateBundle(_, bundle) {
+        const line = `/*! ${OWNER} Credits: licenses.txt */\n`
+        for (const f of Object.values(bundle)) {
+          if (f.type === 'chunk' && !f.fileName.includes('vendor-')) f.code = line + f.code
+          else if (f.type === 'asset' && f.fileName.endsWith('.css')) f.source = line + f.source
+        }
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       output: {
