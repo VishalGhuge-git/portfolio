@@ -44,7 +44,7 @@ section.work, .resume, .kind, .about-me { padding-top: 0 !important; }
 .kind-full { all: unset; box-sizing: border-box; cursor: pointer; margin-top: 8px; padding: 6px 0; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 5px; }
 .kind-full:hover { text-decoration-color: currentColor; }
 .kind-full:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
-@media (max-width: 640px) { .kind-pull { font-size: 19px !important; } }
+@media (max-width: 640.98px) { .kind-pull { font-size: 19px !important; } }
 @media (pointer: coarse) { .kind-full { min-height: 44px; display: inline-flex; align-items: center; } }
 
 /* ---------- project cards ---------- */
@@ -71,7 +71,7 @@ section.work, .resume, .kind, .about-me { padding-top: 0 !important; }
 .pj:has(.work-card-hit:hover) .pj-go { text-decoration-color: currentColor; }
 .pj-live { position: relative; z-index: 2; font-size: 15px; font-weight: 600; color: inherit; padding: 9px 16px; border-radius: 12px; background: var(--pj-ink); color: var(--pj); text-decoration: none; }
 .pj.is-foyr .pj-live { color: #ffe3b0; }
-@media (max-width: 640px) { .pj { padding: 20px 20px 18px; } .pj-big { font-size: 58px; margin-top: 20px; } .pj-shot { width: calc(100% + 20px); margin-right: -20px; } }
+@media (max-width: 640.98px) { .pj { padding: 20px 20px 18px; } .pj-big { font-size: 58px; margin-top: 20px; } .pj-shot { width: calc(100% + 20px); margin-right: -20px; } }
 
 /* ---------- larger, brighter labels ---------- */
 html:root { --muted: rgba(244, 241, 234, 0.78); }
@@ -99,10 +99,10 @@ html .wk-detail-sub, html .wk-detail-tags > * { font-size: 15px !important; lett
 .wk-detail:has(.pj-hero) { scrollbar-gutter: auto; }
 .wk-detail:has(.pj-hero) .wk-detail-close, .wk-detail:has(.pj-hero) .wk-detail-copy { background: rgba(12, 14, 22, 0.86) !important; color: #fff !important; border: 0 !important; text-decoration: none !important; padding-left: 14px; padding-right: 14px; }
 .wk-detail:has(.pj-hero) .wk-detail-close { padding: 0; }
-@media (max-width: 640px) { .pj-hero { padding: 70px 22px 24px; } }
+@media (max-width: 640.98px) { .pj-hero { padding: 70px 22px 24px; } }
 .wk-detail:has(.pj-hero) .wk-detail-copy { padding: 0 14px !important; height: 36px !important; min-height: 36px !important; display: inline-flex !important; align-items: center; border-radius: 12px !important; font-size: 14px !important; letter-spacing: 0 !important; }
 .wk-detail:has(.pj-hero) .wk-detail-close { width: 36px !important; height: 36px !important; border-radius: 12px !important; }
-@media (max-width: 1099px) { #work, #built, #about, #kind-words, #experience { scroll-margin-top: 92px !important; } }
+@media (max-width: 1099.98px) { #work, #built, #about, #kind-words, #experience { scroll-margin-top: 92px !important; } }
 
 /* "Break glass": the sign on the window that starts the game (src/ui/Escape.tsx). Scene.tsx keeps it on the glass. */
 .bg-sign { all: unset; position: fixed; left: 0; top: 0; z-index: 12; cursor: pointer; opacity: 0; transition: opacity .35s; will-change: transform; -webkit-tap-highlight-color: transparent; }
@@ -116,7 +116,7 @@ html .wk-detail-sub, html .wk-detail-tags > * { font-size: 15px !important; lett
 .bg-sign:active .bg-plate { transform: rotate(0) scale(.97); }
 .bg-sign:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 14px; }
 @keyframes bg-sway { 0%, 84%, 100% { transform: rotate(-1.5deg) } 87% { transform: rotate(2.6deg) } 90.5% { transform: rotate(-3.6deg) } 94% { transform: rotate(.8deg) } 97% { transform: rotate(-2.2deg) } }
-@media (max-width: 700px) {
+@media (max-width: 700.98px) {
   .bg-plate { padding: 9px 11px 9px; border-radius: 8px; }
   .bg-plate b { font-size: 14px; }
   .bg-plate small { font-size: 11px; }
