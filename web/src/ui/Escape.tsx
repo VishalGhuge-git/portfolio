@@ -7,9 +7,32 @@ import { useStore } from '../store'
 
 // "Break glass": the sign on the office window that starts the escape game.
 // Click: the glass cracks from the sign outwards while the game (public/play, its own page) loads in a frame on top;
-// then the 3D room is taken down, and it comes back when the game closes. Nothing of the game loads before the click.
+// then the 3D room is taken down, and it comes back when the game closes. Once the portfolio itself has loaded, the
+// game's files download quietly in the background, so the escape can start soon after the click.
 const GAME = `${import.meta.env.BASE_URL}play/index.html#go`
 const CRACK_MS = 850
+
+type Net = { saveData?: boolean; effectiveType?: string }
+let warmed = false
+let stop = false
+// Downloads only: the second 3D scene is built on the click, so the portfolio stays smooth and phones keep their memory
+async function warm() {
+  const net = (navigator as Navigator & { connection?: Net }).connection
+  if (warmed || net?.saveData || /2g|3g/.test(net?.effectiveType ?? '')) return
+  warmed = true
+  try {
+    const base = `${import.meta.env.BASE_URL}play/`
+    const small = Math.min(screen.width, screen.height) < 700
+    const list = ((await (await fetch(`${base}files.json`)).json()) as { small: string[]; full: string[] })[small ? 'small' : 'full']
+    const next = async () => {
+      for (let f = list.shift(); f && !stop; f = list.shift())
+        await fetch(base + f, { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer()).catch(() => {})
+    }
+    await Promise.all([next(), next(), next()])
+  } catch {
+    /* it will load on the click instead */
+  }
+}
 
 declare global {
   interface Window {
@@ -90,6 +113,17 @@ export default function Escape() {
     return () => window.removeEventListener('scroll', f)
   }, [])
 
+  // Start on the game's files as soon as the portfolio has finished loading
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const boot = document.getElementById('boot')
+      if (boot && !boot.classList.contains('is-done')) return
+      window.clearInterval(t)
+      window.setTimeout(() => void warm(), 600)
+    }, 300)
+    return () => window.clearInterval(t)
+  }, [])
+
   // Shared links to a case study (…/portfolio/#case-iqigai), used by the game when it is opened on its own
   useEffect(() => {
     const m = /^#case-([a-z-]+)$/.exec(window.location.hash)
@@ -98,6 +132,7 @@ export default function Escape() {
 
   const open = (e: MouseEvent<HTMLButtonElement>) => {
     if (hit) return
+    stop = true // whatever is left loads with the game
     const r = e.currentTarget.getBoundingClientRect()
     const x = e.clientX || r.left + r.width / 2
     const y = e.clientY || r.top + r.height / 2
@@ -180,13 +215,12 @@ export default function Escape() {
         type="button"
         className={`bg-sign${hidden ? ' is-off' : ''}`}
         tabIndex={hidden ? -1 : 0}
-        aria-label="Feeling curious? Break glass to escape the office. Starts a short 3D game."
+        aria-label="Break glass to escape the office. Starts a short 3D game."
         onClick={open}
       >
         <span className="bg-plate">
-          <small>Feeling curious?</small>
           <b>Break glass</b>
-          <small className="bg-sub">to escape the office</small>
+          <small>to escape the office</small>
         </span>
       </button>
       {hit &&

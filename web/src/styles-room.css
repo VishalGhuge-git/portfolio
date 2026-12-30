@@ -108,22 +108,19 @@ html .wk-detail-sub, html .wk-detail-tags > * { font-size: 15px !important; lett
 .bg-sign { all: unset; position: fixed; left: 0; top: 0; z-index: 12; cursor: pointer; opacity: 0; transition: opacity .35s; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .bg-sign[data-on='1'] { opacity: 1; }
 .bg-sign.is-off { opacity: 0; pointer-events: none; }
-.bg-plate { display: block; padding: 12px 17px 13px; border-radius: 12px; background: #c5321f; color: #fff; text-align: center; transform: rotate(-1.5deg); transform-origin: 50% 0;
-  box-shadow: inset 0 0 0 6px #c5321f, inset 0 0 0 7.5px rgba(255, 255, 255, .78), 0 14px 30px rgba(20, 10, 20, .34); transition: transform .2s, background .2s; animation: bg-sway 7s ease-in-out 3s infinite; }
-.bg-plate { padding: 18px 24px 18px; }
-.bg-plate small { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; }
-.bg-plate b { display: block; margin: 2px 0 1px; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.005em; }
-.bg-plate .bg-sub { font-weight: 500; }
+.bg-plate { display: block; padding: 11px 15px 11px; border-radius: 9px; background: #c5321f; color: #fff; text-align: center; transform: rotate(-1.5deg); transform-origin: 50% 0;
+  box-shadow: inset 0 0 0 3.5px #c5321f, inset 0 0 0 4.6px rgba(255, 255, 255, .78), 0 9px 20px rgba(20, 10, 20, .32); transition: transform .2s, background .2s; animation: bg-sway 7s ease-in-out 3s infinite; }
+.bg-plate b { display: block; font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -.005em; }
+.bg-plate small { display: block; font-size: 11.5px; font-weight: 500; line-height: 1.3; }
 .bg-sign:hover .bg-plate { background: #d63a25; transform: rotate(0) scale(1.05); animation-play-state: paused; }
 .bg-sign:active .bg-plate { transform: rotate(0) scale(.97); }
 .bg-sign:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 14px; }
 @keyframes bg-sway { 0%, 84%, 100% { transform: rotate(-1.5deg) } 87% { transform: rotate(2.6deg) } 90.5% { transform: rotate(-3.6deg) } 94% { transform: rotate(.8deg) } 97% { transform: rotate(-2.2deg) } }
 @media (max-width: 700px) {
-  .bg-plate { padding: 12px 13px 12px; border-radius: 10px; box-shadow: inset 0 0 0 4px #c5321f, inset 0 0 0 5.2px rgba(255, 255, 255, .78), 0 10px 22px rgba(20, 10, 20, .34); }
+  .bg-plate { padding: 9px 11px 9px; border-radius: 8px; }
+  .bg-plate b { font-size: 14px; }
   .bg-plate small { font-size: 11px; }
-  .bg-plate b { font-size: 16px; }
 }
-@media (max-height: 520px) { .bg-plate { transform: rotate(-1.5deg) scale(.86); } }
 .bg-over { position: fixed; inset: 0; z-index: 200; }
 .bg-over iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .38s; background: transparent; }
 .bg-over.is-shown iframe { opacity: 1; background: #160c11; }
